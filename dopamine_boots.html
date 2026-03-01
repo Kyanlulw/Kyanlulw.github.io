@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Study & Roll Gamification</title>
+    <style>
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            display: flex; 
+            flex-direction: column; 
+            align-items: center; 
+            justify-content: center; 
+            height: 100vh; 
+            background-color: #2c3e50; 
+            transition: background-color 0.5s ease;
+            color: #ecf0f1;
+            margin: 0; 
+            overflow: hidden; 
+        }
+
+        #bg-layer {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: -1; 
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            filter: contrast(100%);
+            opacity: 1;
+        }
+
+        #container { 
+            background: rgba(30, 43, 56, 0.90); 
+            padding: 40px; 
+            border-radius: 16px; 
+            box-shadow: 0 15px 35px rgba(0,0,0,0.6); 
+            text-align: center; 
+            max-width: 400px;
+            width: 100%;
+            z-index: 1; 
+            backdrop-filter: blur(5px); 
+        }
+
+        #bank-container {
+            background: rgba(0,0,0,0.4);
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 16px;
+            font-weight: bold;
+            color: #f39c12;
+            box-shadow: inset 0 2px 5px rgba(0,0,0,0.5);
+        }
+        #spend-btn {
+            background-color: #e67e22;
+            padding: 8px 12px;
+            font-size: 14px;
+            width: auto;
+            margin: 0;
+            box-shadow: none;
+        }
+        #spend-btn:hover { background-color: #d35400; }
+        #spend-btn:disabled { background-color: #7f8c8d; opacity: 0.5; cursor: not-allowed; }
+
+        #timer { 
+            font-size: 64px; 
+            font-weight: bold; 
+            margin: 10px 0; 
+            color: #f1c40f; 
+            text-shadow: 1px 1px 5px rgba(0,0,0,0.5);
+        }
+        
+        button { 
+            padding: 15px 30px; 
+            font-size: 18px; 
+            font-weight: bold;
+            cursor: pointer; 
+            border: none; 
+            border-radius: 8px; 
+            background-color: #3498db; 
+            color: white; 
+            transition: background 0.3s, transform 0.1s; 
+            width: 100%;
+            margin-top: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+        }
+        button:hover { background-color: #2980b9; }
+        button:active { transform: scale(0.98); }
+        button:disabled { background-color: #7f8c8d; cursor: not-allowed; box-shadow: none; }
+        
+        #decision-box { display: none; margin-top: 15px; }
+        .choice-btn { margin-top: 10px; }
+        .btn-take { background-color: #2ecc71; }
+        .btn-take:hover { background-color: #27ae60; }
+        .btn-bank { background-color: #9b59b6; }
+        .btn-bank:hover { background-color: #8e44ad; }
+
+        #dice {
+            font-size: 100px;
+            cursor: pointer;
+            user-select: none; 
+            display: none; 
+            color: #ecf0f1;
+            transition: transform 0.2s;
+            line-height: 1;
+            margin: 20px 0;
+            text-shadow: 2px 5px 15px rgba(0,0,0,0.6);
+        }
+        #dice:hover { transform: scale(1.1); color: #fff; }
+        
+        .rolling { 
+            animation: spin 0.4s infinite linear; 
+            pointer-events: none; 
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        #message { 
+            margin-top: 25px; 
+            font-size: 18px; 
+            min-height: 60px; 
+            line-height: 1.5;
+        }
+        .prize { color: #2ecc71; font-weight: bold; font-size: 24px; display: block; margin-top: 10px;}
+        .study { color: #e74c3c; font-weight: bold; font-size: 24px; display: block; margin-top: 10px;}
+        .break-text { color: #3498db; font-weight: bold; font-size: 24px; display: block; margin-top: 10px;}
+        .quote { font-style: italic; color: #bdc3c7; font-size: 24px; display: block; margin-bottom: 5px; }
+
+        #settings {
+            margin-top: 25px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            background: rgba(0,0,0,0.6);
+            padding: 20px;
+            border-radius: 12px;
+            z-index: 1;
+            width: 90%;
+            max-width: 500px;
+            backdrop-filter: blur(5px);
+        }
+        .settings-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            font-size: 14px;
+            color: #ecf0f1;
+        }
+        .settings-row input[type="file"] {
+            font-size: 12px;
+            color: #bdc3c7;
+        }
+        input[type="color"] {
+            cursor: pointer;
+            border: none;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            padding: 0;
+            background: none;
+        }
+        input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
+        input[type="color"]::-webkit-color-swatch { border: 2px solid #fff; border-radius: 50%; }
+        input[type="range"] { width: 120px; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+    <div id="bg-layer"></div>
+
+    <div id="container">
+        <div id="bank-container">
+            <span>🎮 Banked: <span id="bank-mins">0</span>m</span>
+            <button id="spend-btn" onclick="spendBankedTime()">Spend Time</button>
+        </div>
+
+        <h1>HỌC VÀ LẮC  </h1>
+        <div id="timer">25:00</div>
+        
+        <div id="dice" onclick="rollDice()">⚀</div>
+        
+        <button id="actionBtn" onclick="startTimer()">LOCK IN</button>
+        
+        <div id="decision-box">
+            <button class="choice-btn btn-take" onclick="takePrizeNow()">DÙNG LUÔN.</button>
+            <button class="choice-btn btn-bank" onclick="bankTimeAndStudy()">ĐỂ VÀO BANK SAU LÀM VÁN GAME CHO PHÊ!</button>
+        </div>
+
+        <div id="message">TỰ GIÀNH LẤY DOPAMINE CỦA MÌNH ĐI, KHÔNG THÌ CỨ ĐỂ TIKTOK NÓ LÀM HỘ.</div>
+    </div>
+
+    <div id="settings">
+        <div class="settings-row">
+            <label for="imageUpload">Upload Image:</label>
+            <input type="file" id="imageUpload" accept="image/*">
+        </div>
+        <div class="settings-row">
+            <label for="colorPicker">Base Color:</label>
+            <input type="color" id="colorPicker" value="#2c3e50">
+            
+            <label for="opacitySlider">Image Visibility:</label>
+            <input type="range" id="opacitySlider" min="0" max="100" value="100">
+            
+            <label for="contrastSlider">Image Contrast:</label>
+            <input type="range" id="contrastSlider" min="50" max="200" value="100">
+        </div>
+    </div>
+
+    <script>
+        const prizes = [
+            "Cho m xem 1 video youtube, chỉ 10 phút thôi, nhớ là chỉ 10 phút thôi dm.",
+            "Kiếm trong tủ lạnh xem có gì ăn không, cho m 5p.",
+            "Đi bộ 10p đi cu.",
+            "Nâng tạ 10p cho khỏe người.",
+            "Cho m lướt Threads 5 phút.",
+            "Tưới cây đi, cho m 5 phút.",
+            "Lấy vợt ra ve vẩy tí, 5 phút thôi đấy.",
+            "Nghe 3 bài hát m muốn đi cu, m xứng đáng với điều đó.",
+            "Lướt Facebook 10 phút, nhớ là 10 phút thôi nhé dm.",
+        ];
+        
+        // --- NEW: Motivational Quotes Array ---
+        const quotes = [
+            "Mẹ ơi sao nhà mình giàu thế ạ? Vì bố con chưa từng bỏ cuộc.",
+            "Không có gì là không thể. Đừng có dừng lại con lợn béo ị ngu ngốc của anh à.",
+            "Mày không dừng lại khi mày mệt, dừng lại khi mày xong việc.",
+            "Mày gặp thử thách là do ông trời biết mày đủ mạnh để vượt qua nó!",
+            "Đéo học thì bốc cứt mà ăn à?",
+            "Nếu mày cảm thấy tôn trọng bản thân hơn khi mày bỏ cuộc thì cứ bỏ đi, còn không thì ngồi vào và học, lock in đi bro!",
+            "Chưa tày đâu, học đi.",
+            "Lựa chọn của mày hôm nay sẽ quyết định tương lai của mày, vậy mày muốn tương lai của mày như thế nào? Ăn cứt hay ăn cơm?",
+        ];
+
+        const diceFaces = ['⚀', '⚁', '⚂', '⚃', '⚄', '⚅'];
+        
+        const WORK_TIME = 3; 
+        
+        let timeLeft = WORK_TIME;
+        let timerInterval = null;
+        let currentState = "READY_TO_STUDY"; 
+        let bankedTime = 0;
+
+        const timerDisplay = document.getElementById("timer");
+        const actionBtn = document.getElementById("actionBtn");
+        const messageDisplay = document.getElementById("message");
+        const diceElement = document.getElementById("dice");
+        const decisionBox = document.getElementById("decision-box");
+        const bankMinsDisplay = document.getElementById("bank-mins");
+        const spendBtn = document.getElementById("spend-btn");
+        
+        const bgLayer = document.getElementById("bg-layer");
+        const colorPicker = document.getElementById("colorPicker");
+        const opacitySlider = document.getElementById("opacitySlider");
+        const contrastSlider = document.getElementById("contrastSlider");
+        const imageUpload = document.getElementById("imageUpload");
+        
+        function checkDailyReset() {
+            const today = new Date().toLocaleDateString(); 
+            const savedDate = localStorage.getItem("studyGameLastDate");
+            
+            if (savedDate !== today) {
+                bankedTime = 0;
+                localStorage.setItem("studyGameBank", "0");
+                localStorage.setItem("studyGameLastDate", today);
+                
+                if (bankMinsDisplay) {
+                    updateBankDisplay();
+                }
+            } else {
+                bankedTime = parseInt(localStorage.getItem("studyGameBank")) || 0;
+            }
+        }
+
+        checkDailyReset();
+
+        function updateBackgroundFilters() {
+            const opacity = opacitySlider.value / 100;
+            const contrast = contrastSlider.value;
+            bgLayer.style.opacity = opacity;
+            bgLayer.style.filter = `contrast(${contrast}%)`;
+            
+            localStorage.setItem("studyGameOpacity", opacitySlider.value);
+            localStorage.setItem("studyGameContrast", contrastSlider.value);
+        }
+
+        imageUpload.addEventListener('change', function(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const imageUrl = e.target.result;
+                    bgLayer.style.backgroundImage = `url(${imageUrl})`;
+                    
+                    try {
+                        localStorage.setItem("studyGameBgImage", imageUrl);
+                    } catch (e) {
+                        console.warn("Image is too large to save for next time!");
+                    }
+                }
+                reader.readAsDataURL(file);
+            }
+        });
+
+        colorPicker.addEventListener("input", function(e) {
+            document.body.style.backgroundColor = e.target.value;
+            localStorage.setItem("studyGameBgColor", e.target.value); 
+        });
+        opacitySlider.addEventListener("input", updateBackgroundFilters);
+        contrastSlider.addEventListener("input", updateBackgroundFilters);
+
+        function updateBankDisplay() {
+            bankMinsDisplay.textContent = bankedTime;
+            localStorage.setItem("studyGameBank", bankedTime); 
+            
+            if(bankedTime < 40) {
+                spendBtn.disabled = true;
+                spendBtn.textContent = "Spend (Needs 40m)";
+                spendBtn.title = "You must have at least 40 minutes banked to spend!";
+            } else {
+                spendBtn.disabled = false;
+                spendBtn.textContent = "Spend Time";
+                spendBtn.title = "Click to spend your banked time!";
+            }
+        }
+
+        function spendBankedTime() {
+            checkDailyReset(); 
+
+            if (currentState === "STUDYING" || currentState === "ON_BREAK") {
+                alert("Please finish your current session or break before spending more time!");
+                return;
+            }
+            if (currentState === "READY_TO_ROLL") {
+                alert("Roll the dice first before cashing out!");
+                return;
+            }
+
+            if (bankedTime >= 40) {
+                let amountStr = prompt(`You have ${bankedTime} minutes in the bank.\nHow many minutes do you want to spend?`, bankedTime);
+                
+                if (amountStr === null) return;
+                
+                let amountToSpend = parseInt(amountStr);
+                
+                if (isNaN(amountToSpend) || amountToSpend <= 0) {
+                    alert("Please enter a valid amount of time greater than 0.");
+                    return;
+                }
+                
+                if (amountToSpend > bankedTime) {
+                    alert(`You only have ${bankedTime} minutes! You can't spend ${amountToSpend}.`);
+                    return;
+                }
+                
+                bankedTime -= amountToSpend;
+                updateBankDisplay();
+                startBreakTimer(amountToSpend);
+            }
+        }
+
+        window.onload = function() {
+            checkDailyReset(); 
+
+            const savedColor = localStorage.getItem("studyGameBgColor");
+            const savedOpacity = localStorage.getItem("studyGameOpacity");
+            const savedContrast = localStorage.getItem("studyGameContrast");
+            const savedImage = localStorage.getItem("studyGameBgImage");
+
+            if (savedColor) { document.body.style.backgroundColor = savedColor; colorPicker.value = savedColor; }
+            if (savedOpacity) opacitySlider.value = savedOpacity;
+            if (savedContrast) contrastSlider.value = savedContrast;
+            if (savedImage) bgLayer.style.backgroundImage = `url(${savedImage})`;
+            
+            updateBackgroundFilters(); 
+            updateBankDisplay(); 
+        };
+
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+        function playAlarm() {
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            for (let i = 0; i < 3; i++) {
+                setTimeout(() => {
+                    const oscillator = audioCtx.createOscillator();
+                    const gainNode = audioCtx.createGain();
+                    oscillator.connect(gainNode);
+                    gainNode.connect(audioCtx.destination);
+                    oscillator.type = 'sine'; 
+                    oscillator.frequency.value = 800; 
+                    gainNode.gain.setValueAtTime(1, audioCtx.currentTime);
+                    gainNode.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.3);
+                    oscillator.start(audioCtx.currentTime);
+                    oscillator.stop(audioCtx.currentTime + 0.3);
+                }, i * 400); 
+            }
+        }
+
+        function updateTimerDisplay() {
+            const minutes = Math.floor(timeLeft / 60);
+            const seconds = timeLeft % 60;
+            timerDisplay.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        }
+
+        function startTimer() {
+            checkDailyReset(); 
+
+            currentState = "STUDYING";
+            timeLeft = WORK_TIME;
+            updateTimerDisplay();
+            
+            actionBtn.disabled = true;
+            actionBtn.textContent = "ĐANG TẬP TRUNG VCL MẶT ĐỎ TỨC GIẬN...";
+            actionBtn.style.display = "block"; 
+            diceElement.style.display = "none"; 
+            diceElement.style.pointerEvents = "auto"; 
+            decisionBox.style.display = "none"; 
+            
+            // --- UPDATED: Show a random quote ---
+            const randomQuote = quotes[Math.floor(Math.random() * quotes.length)];
+            messageDisplay.innerHTML = `<span class="quote">"${randomQuote}"</span><strong>BỐ MÀY ĐANG TẬP TRUNG</strong>`;
+
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                updateTimerDisplay();
+
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    currentState = "READY_TO_ROLL";
+                    playAlarm();
+                    actionBtn.style.display = "none"; 
+                    diceElement.style.display = "inline-block"; 
+                    diceElement.textContent = '⚀'; 
+                    messageDisplay.innerHTML = "Great job! You stayed focused.<br><strong>Click the dice to roll!</strong>";
+                }
+            }, 1000);
+        }
+
+        function startBreakTimer(minutes) {
+            currentState = "ON_BREAK";
+            timeLeft = minutes * 60; 
+            updateTimerDisplay();
+            
+            actionBtn.style.display = "none"; 
+            diceElement.style.display = "none"; 
+            decisionBox.style.display = "none"; 
+            messageDisplay.innerHTML = `Enjoy your break! <br><span class="break-text">Recharging your brain... 🔋</span>`;
+
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                updateTimerDisplay();
+
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    currentState = "READY_TO_STUDY";
+                    playAlarm();
+                    messageDisplay.innerHTML = "Break time is over! ⏰<br>Let's get back to the grind.";
+                    
+                    actionBtn.textContent = "Start Next Study Session";
+                    actionBtn.style.display = "block"; 
+                    actionBtn.disabled = false;
+                }
+            }, 1000);
+        }
+
+        function rollDice() {
+            if (currentState !== "READY_TO_ROLL") return; 
+            currentState = "ROLLING";
+            diceElement.classList.add("rolling");
+            messageDisplay.innerHTML = "Rolling...";
+
+            let shuffleInterval = setInterval(() => {
+                const randomFaceIndex = Math.floor(Math.random() * 6);
+                diceElement.textContent = diceFaces[randomFaceIndex];
+            }, 100);
+
+            setTimeout(() => {
+                clearInterval(shuffleInterval);
+                diceElement.classList.remove("rolling");
+                const roll = Math.floor(Math.random() * 6) + 1;
+                diceElement.textContent = diceFaces[roll - 1]; 
+                diceElement.style.pointerEvents = "none"; 
+                
+                if ([1, 3, 5].includes(roll)) {
+                    const randomPrize = prizes[Math.floor(Math.random() * prizes.length)];
+                    messageDisplay.innerHTML = `<br>MÀY THẮNG RỒI ĐẤY, MÀY CÓ THỂ: <span class="prize">${randomPrize}</span><br> CHỌN ĐI VÀ NHỚ ĐỪNG HỐI HẬN!`;
+                    
+                    decisionBox.style.display = "block";
+                    actionBtn.style.display = "none"; 
+
+                } else {
+                    messageDisplay.innerHTML = `TÍ ROLL TIẾP, 99% CON BẠC DỪNG LẠI TRƯỚC KHI THẮNG LỚN.`;
+                    currentState = "READY_TO_STUDY";
+                    actionBtn.textContent = "Quay lại học tiếp vậy.";
+                    actionBtn.style.display = "block"; 
+                    actionBtn.disabled = false;
+                }
+                
+            }, 1500); 
+        }
+
+        function takePrizeNow() {
+            decisionBox.style.display = "none";
+            messageDisplay.innerHTML = "TẬN HƯỞNG TÍ ĐI, YOU EARNED IT BRO!";
+            currentState = "READY_TO_STUDY";
+            actionBtn.textContent = "CHỈ CÓ MÀY MỚI CỨU ĐƯỢC CHÍNH MÀY THÔI.";
+            actionBtn.style.display = "block"; 
+            actionBtn.disabled = false;
+        }
+
+        function bankTimeAndStudy() {
+            decisionBox.style.display = "none";
+            bankedTime += 10; 
+            updateBankDisplay();
+            
+            messageDisplay.innerHTML = "CHỌN RỒI THÌ HỌC TIẾP ĐI.";
+            currentState = "READY_TO_STUDY";
+            actionBtn.textContent = "VỢ ƠI CHỜ ANH, CON ƠI BỐ SẼ TRỞ THÀNH MỘT TẤM GƯƠNG TỐT.";
+            actionBtn.style.display = "block"; 
+            actionBtn.disabled = false;
+        }
+    </script>
+</body>
+</html>
